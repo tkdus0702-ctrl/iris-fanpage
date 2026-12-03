@@ -1,0 +1,17 @@
+'use client';
+import {useCallback,useEffect,useState} from 'react';
+import styles from './visitors.module.css';
+type Report={visitors:number;views:number;todayVisitors:number;recentVisitors:number;people:{visitor:string;views:number;sessions:number;first_seen:string;last_seen:string}[];events:{visitor:string;page_path:string;visited_at:string}[];pages:{page_path:string;views:number}[];daily:{day:string;views:number;visitors:number}[]};
+const time=(s:string)=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'short',timeStyle:'medium'}).format(new Date(s));
+export default function VisitorDashboard(){
+ const [data,setData]=useState<Report|null>(null);const [error,setError]=useState('');const [loading,setLoading]=useState(false);const [selected,setSelected]=useState('');
+ const load=useCallback(async()=>{setLoading(true);setError('');try{const r=await fetch('/api/visitors/report',{cache:'no-store'});if(!r.ok)throw Error(r.status===403?'관리자 로그인이 필요합니다.':'통계 조회 실패');setData(await r.json());}catch(e){setData(null);setError(e instanceof Error?e.message:'조회 실패');}finally{setLoading(false);}},[]);
+ useEffect(()=>{void load();},[load]);
+ return <main className={styles.root}><div className={styles.head}><div><small>IRIS · ADMIN ONLY</small><h1>방문자 통계</h1><p>최근 30일 · 동의한 접속만 · 한국 시간</p></div><button onClick={()=>void load()} disabled={loading}>새로고침</button></div>
+ <p className={styles.note}>방문자 ID는 IP 기반 가명값이며 실제 사람과 일치하지 않을 수 있습니다. 30분 이상 간격을 새 방문으로 계산하며, 최근 5분 조회는 현재 온라인 인원과 다릅니다.</p>
+ {error&&<p role="alert">{error}</p>}{!data&&loading&&<p>조회 중…</p>}{data&&<><div className={styles.cards}>{[['오늘 방문 ID',data.todayVisitors],['30일 방문 ID',data.visitors],['30일 페이지 조회',data.views],['최근 5분 방문 ID',data.recentVisitors]].map(([n,v])=><section key={n}><small>{n}</small><strong>{Number(v).toLocaleString('ko-KR')}</strong></section>)}</div>
+ <div className={styles.split}><section><h2>일별 방문 추이</h2>{data.daily.map(d=><div className={styles.barRow} key={d.day}><span>{d.day.slice(5)}</span><div><i style={{width:`${d.views/Math.max(1,...data.daily.map(x=>x.views))*100}%`}}/></div><span>{d.visitors} ID / {d.views}회</span></div>)}</section><section><h2>페이지별 조회</h2>{data.pages.map(p=><div className={styles.barRow} key={p.page_path}><span>{p.page_path}</span><div><i style={{width:`${p.views/Math.max(1,...data.pages.map(x=>x.views))*100}%`}}/></div><span>{p.views}회</span></div>)}</section></div>
+ <section className={styles.panel}><h2>방문자별 기록 (최근 200 ID)</h2><p>방문자 ID를 누르면 아래 최근 조회 기록을 필터링합니다.</p><div className={styles.scroll}><table><thead><tr><th>방문자 ID</th><th>최초 접속</th><th>마지막 접속</th><th>방문 횟수</th><th>페이지 조회</th></tr></thead><tbody>{data.people.map(p=><tr key={p.visitor}><td><button onClick={()=>setSelected(p.visitor)}>{p.visitor}</button></td><td>{time(p.first_seen)}</td><td>{time(p.last_seen)}</td><td>{p.sessions}</td><td>{p.views}</td></tr>)}</tbody></table></div>{!data.people.length&&<p>아직 수집된 기록이 없습니다.</p>}</section>
+ <section className={styles.panel}><h2>최근 페이지 조회 (전체 최근 200건)</h2>{selected&&<button onClick={()=>setSelected('')}>{selected} · 필터 해제</button>}<div className={styles.scroll}><table><thead><tr><th>방문자 ID</th><th>시간</th><th>페이지</th></tr></thead><tbody>{data.events.filter(e=>!selected||e.visitor===selected).map((e,i)=><tr key={i}><td>{e.visitor}</td><td>{time(e.visited_at)}</td><td>{e.page_path}</td></tr>)}</tbody></table></div></section></>}
+ </main>;
+}
