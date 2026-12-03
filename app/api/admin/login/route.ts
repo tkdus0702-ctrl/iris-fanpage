@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createHmac } from 'node:crypto';
 import { isIP } from 'node:net';
 import { cookieName, lifetime, makeToken, passwordOK, sameOrigin } from '../../../../lib/iris-admin';
+import { ownerCookie, ownerLifetime, ownerPasswordOK, makeOwnerToken, reserveOwnerRequest } from '../../../../lib/iris-owner';
 import { db } from '../../../../lib/iris-db';
 
 export async function POST(req: Request) {
@@ -28,20 +29,31 @@ export async function POST(req: Request) {
     if (!allowed) {
       return NextResponse.json({ error: '로그인 시도가 너무 많습니다. 15분 후 다시 시도해 주세요.' }, { status: 429 });
     }
-    if (!passwordOK(password)) {
-      return NextResponse.json({ error: '비밀번호가 올바르지 않습니다.' }, { status: 401 });
+    const adminOK = passwordOK(password);
+    let owner = false;
+    let ownerKey: string | undefined;
+    if (!adminOK) {
+      const reservation = await reserveOwnerRequest(req, 'login');
+      if (!reservation.allowed) {
+        return NextResponse.json({ error: '로그인 시도가 너무 많습니다. 15분 후 다시 시도해 주세요.' }, { status: 429 });
+      }
+      owner = ownerPasswordOK(password);
+      if (!owner) {
+        return NextResponse.json({ error: '비밀번호가 올바르지 않습니다.' }, { status: 401 });
+      }
+      ownerKey = reservation.key;
     }
-    const token = makeToken();
+    const token = owner ? makeOwnerToken() : makeToken();
     const { error: resetError } = await client.from('iris_login_limits').delete().eq('ip_key', key);
     if (resetError) throw new Error('Login rate limit reset unavailable');
-    const response = NextResponse.json({ admin: true });
-    response.cookies.set(cookieName, token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      path: '/',
-      maxAge: lifetime,
-    });
+    if (ownerKey) {
+      const { error } = await client.from('iris_owner_limits').delete().eq('ip_key', ownerKey);
+      if (error) throw new Error('Owner login rate limit reset unavailable');
+    }
+    const response = NextResponse.json({ admin: true }, { headers: { 'Cache-Control': 'private, no-store' } });
+    const options = { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'strict' as const, path: '/' };
+    response.cookies.set(cookieName, owner ? '' : token, { ...options, maxAge: owner ? 0 : lifetime });
+    response.cookies.set(ownerCookie, owner ? token : '', { ...options, maxAge: owner ? ownerLifetime : 0 });
     return response;
   } catch {
     return NextResponse.json({ error: '관리자 로그인 설정을 확인하세요.' }, { status: 503 });
