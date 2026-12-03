@@ -12,6 +12,7 @@ const navigation = [
   { name: "Shorts", href: "/shorts" },
   { name: "Notice", href: "/notice" },
   { name: "Statistics", href: "/statistics" },
+  { name: "Games", href: "/games" },
 ];
 
 export default function IrisNavbar() {

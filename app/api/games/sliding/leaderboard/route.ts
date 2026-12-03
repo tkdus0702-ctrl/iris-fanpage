@@ -1,0 +1,9 @@
+import {NextResponse} from 'next/server';
+import {db} from '@/lib/iris-db';
+import {isAdmin} from '@/lib/iris-admin';
+import {isDifficulty,verifyReceipt} from '@/lib/iris-sliding';
+const reply=(body:object,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'no-store'}});
+const origin=(r:Request)=>r.headers.get('origin')===new URL(r.url).origin;
+export async function GET(req:Request){try{const d=new URL(req.url).searchParams.get('difficulty');if(!isDifficulty(d))return reply({error:'난이도 오류'},400);const {data,error}=await db().from('iris_sliding_scores').select('id,nickname,difficulty,moves,elapsed_ms,image,created_at').eq('difficulty',d).order('moves').order('elapsed_ms').order('created_at').order('id').limit(30);if(error)throw error;return reply({scores:data,admin:await isAdmin()});}catch{return reply({error:'조회 실패'},500);}}
+export async function POST(req:Request){if(!origin(req))return reply({error:'허용되지 않은 요청'},403);try{const {receipt,nickname}=await req.json();const s=verifyReceipt(receipt);const n=typeof nickname==='string'?nickname.normalize('NFC').trim():'';if(!s||!n||Array.from(n).length>12||/[\p{C}<>]/u.test(n))return reply({error:'기록 검증 실패'},400);const {error}=await db().from('iris_sliding_scores').insert({id:s.id,nickname:n,difficulty:s.d,moves:s.moves,elapsed_ms:s.elapsed_ms,image:s.image});if(error?.code==='23505')return reply({error:'이미 등록한 경기입니다.'},409);if(error)throw error;return reply({success:true},201);}catch{return reply({error:'등록 실패'},500);}}
+export async function DELETE(req:Request){if(!origin(req)||!(await isAdmin()))return reply({error:'관리자 권한 필요'},403);try{const {id}=await req.json();if(typeof id!=='string'||!/^[0-9a-f-]{36}$/i.test(id))return reply({error:'잘못된 ID'},400);const {error}=await db().from('iris_sliding_scores').delete().eq('id',id);if(error)throw error;return reply({success:true});}catch{return reply({error:'삭제 실패'},500);}}
