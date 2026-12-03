@@ -1,0 +1,10 @@
+'use client';
+import {useEffect,useState,type ReactNode,type FormEvent} from 'react';
+import Link from 'next/link';
+import s from './owner.module.css';
+export default function OwnerShell({children}:{children:ReactNode}){const [state,setState]=useState<'loading'|'login'|'owner'>('loading');const [pw,setPw]=useState('');const [msg,setMsg]=useState('');const [busy,setBusy]=useState(false);
+ useEffect(()=>{let active=true;fetch('/api/owner/check',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(active)setState(d.owner===true?'owner':'login');}).catch(()=>{if(active){setState('login');setMsg('인증 확인 실패');}});return()=>{active=false;};},[]);
+ async function login(e:FormEvent){e.preventDefault();setBusy(true);setMsg('');try{const r=await fetch('/api/owner/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw})});const d=await r.json();if(!r.ok)throw Error(d.error);setPw('');setState('owner');}catch(e){setMsg(e instanceof Error?e.message:'로그인 실패');}finally{setBusy(false);}}
+ async function logout(){try{const r=await fetch('/api/owner/logout',{method:'POST'});if(!r.ok)throw Error();setState('login');setMsg('');}catch{setMsg('로그아웃 실패. 다시 시도하세요.');}}
+ return <div className={s.root}><small>IRIS FANPAGE · OWNER ONLY</small>{state==='loading'?<p>인증 확인 중…</p>:state==='login'?<section className={s.panel} style={{maxWidth:480,margin:'24px auto'}}><h1>제작자 로그인</h1><p>일반 관리자 인증과 별도로 로그인합니다.</p><form onSubmit={login}><label htmlFor="owner-password">제작자 비밀번호</label><input id="owner-password" type="password" autoComplete="current-password" required maxLength={1024} value={pw} onChange={e=>setPw(e.target.value)}/><button className={s.primary} disabled={busy||!pw} style={{marginTop:12,width:'100%'}}>로그인</button></form>{msg&&<p role="alert" className={s.error}>{msg}</p>}<Link href="/">홈으로</Link></section>:<><nav className={s.nav}><Link href="/owner">대시보드</Link><Link href="/owner/inquiries">문의 관리</Link><Link href="/owner/visitors">방문자 통계</Link><button style={{marginLeft:'auto'}} onClick={()=>void logout()}>OWNER 로그아웃</button></nav>{msg&&<p role="alert">{msg}</p>}{children}</>}</div>;
+}

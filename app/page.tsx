@@ -1,4 +1,6 @@
 "use client";
+import IrisHomeInquiry from "./components/IrisHomeInquiry";
+
 import IrisNavbar from "./components/IrisNavbar";
 import {useSiteSettings} from "./components/useSiteSettings";
 
@@ -631,6 +633,7 @@ export default function Home() {
       </section>
 
       {/* Footer */}
+      <IrisHomeInquiry />
       <footer className="border-t border-[#EDE3EB] bg-white px-6 py-10 text-center">
 
         <p className="text-xl font-black tracking-[0.2em] text-[#B68DA9]">
