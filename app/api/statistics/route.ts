@@ -31,4 +31,35 @@ async function youtube(){
  const s=shorts.filter(v=>!overrides.get(v.id)?.is_hidden).map(v=>({id:v.id,title:overrides.get(v.id)?.title??v.title,date:v.publishedAt,views:views.get(v.id)??null}));
  return {covers:c,shorts:s,viewsPartial};
 }
-export async function GET(req:Request){try{const source=new URL(req.url).searchParams.get('source');if(source==='youtube')return NextResponse.json(await youtube());if(source&&stations.includes(source))return NextResponse.json(await vod(source));return NextResponse.json({error:'잘못된 조회 대상'},{status:400});}catch(e){return NextResponse.json({error:e instanceof Error?e.message:'조회 실패'},{status:502});}}
+// 공개 통계만 CDN에서 공유합니다. 누락된 결과와 오류는 저장하지 않습니다.
+function statisticsReply(data: unknown, complete: boolean) {
+  return NextResponse.json(data, {
+    headers: {
+      'Cache-Control': complete
+        ? 'public, max-age=0, s-maxage=300, stale-while-revalidate=60'
+        : 'no-store',
+    },
+  });
+}
+
+export async function GET(req: Request) {
+  try {
+    const source = new URL(req.url).searchParams.get('source');
+    if (source === 'youtube') {
+      const data = await youtube();
+      return statisticsReply(data, !data.viewsPartial);
+    }
+    if (source && stations.includes(source)) {
+      const data = await vod(source);
+      return statisticsReply(data, !data.partial && data.skipped === 0);
+    }
+    return NextResponse.json({error:'잘못된 조회 대상'}, {
+      status:400, headers:{'Cache-Control':'no-store'},
+    });
+  } catch (e) {
+    return NextResponse.json({error:e instanceof Error ? e.message : '조회 실패'}, {
+      status:502, headers:{'Cache-Control':'no-store'},
+    });
+  }
+}
+
