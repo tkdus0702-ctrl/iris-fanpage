@@ -40,7 +40,13 @@ export const metadata: Metadata = {
   ],
 
   applicationName: "IRIS FANPAGE",
-
+  verification: {
+    google: "N_EJ6xXzVtNlDh7q9PjHPbTFAn3ZHuLgkofcpYfEy0s",
+    other: {
+      "naver-site-verification":
+        "e4153a1af83ed6e853abdead0d5bfa06e8a44d75",
+    },
+  },
   icons: {
     icon: "/Iris_logo.png",
     apple: "/Iris_logo.png",
