@@ -1,0 +1,1 @@
+export default function WikiContents({items}:{items:string[][]}){return <nav aria-label="목차" className="border border-black/15 p-5 w-full max-w-xs bg-white"><h2 className="mb-3 text-lg font-bold">목차</h2>{items.map(([id,title])=><a className="block py-1 text-sm text-[var(--wiki-accent)] hover:underline" key={id} href={`#${id}`}>{title}</a>)}</nav>}

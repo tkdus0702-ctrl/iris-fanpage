@@ -1,0 +1,3 @@
+import {NextResponse} from 'next/server';
+import {cookieName,lifetime,makeToken,passwordOK,sameOrigin} from '../../../../lib/iris-admin';
+export async function POST(req:Request){if(!sameOrigin(req))return NextResponse.json({error:'잘못된 요청'},{status:403});try{const {password}=await req.json();if(typeof password!=='string'||password.length>1024||!passwordOK(password))return NextResponse.json({error:'비밀번호가 올바르지 않습니다.'},{status:401});const r=NextResponse.json({admin:true});r.cookies.set(cookieName,makeToken(),{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'strict',path:'/',maxAge:lifetime});return r;}catch{return NextResponse.json({error:'관리자 로그인 설정을 확인하세요.'},{status:500});}}

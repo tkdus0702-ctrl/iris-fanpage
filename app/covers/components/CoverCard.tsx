@@ -1,0 +1,7 @@
+import {memberColors,type Video} from '../cover-data';
+export default function CoverCard({video,onOpen}:{video:Video;onOpen:()=>void}){return <button type="button" onClick={onOpen} className="group flex h-full w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-[#EDE3EB] bg-white text-left shadow-sm transition hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-[#A77C9B]">
+<div className="relative aspect-video w-full overflow-hidden bg-[#F1E4EF]">
+{/* eslint-disable-next-line @next/next/no-img-element */}
+<img src={video.thumbnail} alt="" loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-105"/>
+<div className="absolute inset-0 grid place-items-center bg-black/10 opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100"><span className="grid h-12 w-12 place-items-center rounded-full bg-white/90 text-xl text-[#76516C]">▶</span></div></div>
+<div className="flex flex-1 flex-col gap-3 p-4"><h2 className="line-clamp-2 font-semibold leading-relaxed text-[#624C60]">{video.song}</h2><div className="mt-auto flex flex-wrap items-center gap-2">{video.artists.map(a=><span key={a} className="rounded-full border border-current px-2 py-0.5 text-xs" style={{color:memberColors[a]??'#76516C'}}>{a}</span>)}<span className="ml-auto text-xs text-[#928491]">{`${video.type}곡`}</span></div><p className="text-xs text-[#928491]">{video.publishedAt.slice(0,10)}</p></div></button>}
