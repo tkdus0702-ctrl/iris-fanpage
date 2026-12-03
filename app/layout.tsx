@@ -13,17 +13,80 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "IRIS 팬페이지",
-  description: "이리스 비공식 팬페이지",
+  metadataBase: new URL(
+    "https://iris-fanpage.vercel.app"
+  ),
+
+  title: {
+    default: "IRIS | 이리스 팬페이지",
+    template: "%s | IRIS",
+  },
+
+  description:
+    "무지개처럼 다양한 색을 가진 버튜버 커버팀 이리스(IRIS)의 비공식 팬페이지입니다.",
+
+  keywords: [
+    "IRIS",
+    "이리스",
+    "이라",
+    "유상츄",
+    "세온",
+    "루빗",
+    "류새백",
+    "버튜버",
+    "커버팀",
+    "팬페이지",
+    "SOOP",
+  ],
+
+  applicationName: "IRIS FANPAGE",
+
+  icons: {
+    icon: "/Iris_logo.png",
+    apple: "/Iris_logo.png",
+  },
+
+  openGraph: {
+    title: "IRIS | 이리스 팬페이지",
+    description:
+      "이리스의 멤버 정보, 커버곡, 쇼츠, 공지사항 및 방송 통계를 한눈에 만나보세요.",
+    url: "https://iris-fanpage.vercel.app",
+    siteName: "IRIS FANPAGE",
+    locale: "ko_KR",
+    type: "website",
+    images: [
+      {
+        url: "/IRIS.png",
+        alt: "이리스 IRIS 단체 이미지",
+      },
+    ],
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: "IRIS | 이리스 팬페이지",
+    description:
+      "무지개처럼 다양한 색을 가진 버튜버 커버팀, 이리스.",
+    images: ["/IRIS.png"],
+  },
+
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: LayoutProps<"/">) {
   return (
     <html
       lang="ko"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+      </body>
     </html>
   );
 }
