@@ -60,7 +60,7 @@ const memberGuideLinks: Record<string, { name: string; url: string }[]> = {
   sangchu: [
     { name: "방송 규칙", url: "https://www.sooplive.com/station/hiyam2411/post/182518453" },
     { name: "츄무위키", url: "https://www.sooplive.com/station/hiyam2411/post/197637569" },
-    { name: "노래책", url: "https://sangchu-songbook.vercel.app/" },
+    { name: "노래책", url: "https://sangchu-fanpage.vercel.app/songbook" },
   ],
   seon: [
     { name: "방송 규칙", url: "https://www.sooplive.com/station/seon12/post/169349519" },
