@@ -1,4 +1,5 @@
 "use client";
+import { IrisBgmSlot } from "./IrisBgm";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -31,8 +32,10 @@ export default function IrisNavbar() {
             return <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={`shrink-0 text-[12px] font-bold tracking-wide transition-colors sm:text-sm ${active ? "text-[#A77C9B]" : "text-[#887D87] hover:text-[#A77C9B]"}`}>{item.name}</Link>;
           })}
         </nav>
-        <div className="flex shrink-0 items-center gap-2"><IrisAdminButton /></div>
+        <div className="flex shrink-0 items-center gap-2"><IrisBgmSlot />
+          <IrisAdminButton /></div>
       </div>
+    
     </header>
   );
 }

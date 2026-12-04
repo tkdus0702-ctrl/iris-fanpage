@@ -1,3 +1,4 @@
+import IrisBgmProvider from "./components/IrisBgm";
 import IrisInquiryLink from "./components/IrisInquiryLink";
 import IrisVisitTracker from "./components/IrisVisitTracker";
 import type { Metadata } from "next";
@@ -93,7 +94,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        {children}
+        <IrisBgmProvider>{children}</IrisBgmProvider>
         <IrisInquiryLink />
         <IrisVisitTracker />
       </body>
