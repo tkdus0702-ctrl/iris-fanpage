@@ -2,7 +2,7 @@ import { createHmac, randomInt, randomUUID, timingSafeEqual } from 'node:crypto'
 import patterns from './iris-sliding-patterns.json';
 export const difficulties = {easy:20,normal:30,hard:40} as const;
 export type Difficulty = keyof typeof difficulties;
-export const images = ['ira','sangchu','seon','rubit','sebek','IRIS','Iris_logo'];
+export const images = ['ira','sangchu','seon','rubit','sebek','IRIS','Iris_logo','ira_idle','sangchu_idle','seon_idle','rubit_idle','sebek_idle'];
 export function isDifficulty(x:unknown): x is Difficulty {return typeof x==='string' && Object.prototype.hasOwnProperty.call(difficulties,x);}
 export function boardFor(d:Difficulty,i:number){return patterns[String(difficulties[d]) as keyof typeof patterns][i];}
 function secret(){const s=process.env.ADMIN_SESSION_SECRET;if(!s)throw new Error('Missing session secret');return s;}

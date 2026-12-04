@@ -12,3 +12,5 @@
 #levels .level-number{font-size:16px;line-height:1.25;font-weight:800;color:#443747;font-variant-numeric:tabular-nums;margin-top:3px}
 #levels .level-caption{font-size:12px;line-height:1.35;color:#594154;font-weight:700;white-space:nowrap}
 @media(max-width:360px){#levels{grid-template-columns:repeat(auto-fit,minmax(65px,1fr));gap:8px 5px}}
+
+.tile.idle img{object-fit:contain;background:var(--c);padding:3%;}
