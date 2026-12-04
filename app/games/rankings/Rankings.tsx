@@ -6,18 +6,19 @@ const games = [
  {id:'2048',title:'IRIS 2048',label:'2048',path:'/games/2048',api:'/api/games/2048/leaderboard',kind:'score'},
  {id:'memory',title:'IRIS Memory',label:'Memory',path:'/games/memory',api:'/api/games/memory/leaderboard',kind:'score'},
  {id:'pang',title:'이리스팡',label:'이리스팡',path:'/games/pang',api:'/api/games/pang/timed-leaderboard',kind:'score'},
+ {id:'stairs',title:'IRIS 무한의 계단',label:'무한의 계단',path:'/games/stairs',api:'/api/games/stairs/leaderboard',kind:'score'},
  {id:'easy',title:'Sliding Puzzle · 쉬움',label:'퍼즐 쉬움',path:'/games/sliding',api:'/api/games/sliding/leaderboard?difficulty=easy',kind:'moves'},
  {id:'normal',title:'Sliding Puzzle · 보통',label:'퍼즐 보통',path:'/games/sliding',api:'/api/games/sliding/leaderboard?difficulty=normal',kind:'moves'},
  {id:'hard',title:'Sliding Puzzle · 어려움',label:'퍼즐 어려움',path:'/games/sliding',api:'/api/games/sliding/leaderboard?difficulty=hard',kind:'moves'},
 ] as const;
 type Game=typeof games[number];
-type Row={id:string;nickname:string;score?:number;max_level?:number;cleared?:number;peak_combo?:number;moves?:number;elapsed_ms?:number;image?:string;created_at:string};
+type Row={id:string;nickname:string;score?:number;max_level?:number;cleared?:number;peak_combo?:number;moves?:number;elapsed_ms?:number;image?:string;character?:string;created_at:string};
 type Result={rows:Row[];error:boolean;loading:boolean};
 const names:Record<string,string>={ira:'이라',sangchu:'유상츄',seon:'세온',rubit:'루빗',sebek:'류새백',IRIS:'단체',Iris_logo:'IRIS 로고'};
 const num=(n:number|undefined)=>typeof n==='number'?n.toLocaleString('ko-KR'):'—';
 function duration(ms:number|undefined){if(typeof ms!=='number')return '—';const sec=Math.floor(ms/1000);return `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}.${String(ms%1000).padStart(3,'0')}`;}
-function extra(g:Game,r:Row){if(g.kind==='moves')return `${duration(r.elapsed_ms)} · ${names[r.image??'']??'—'}`;if(g.id==='memory')return `클리어 ${num(r.cleared)}/10 · 콤보 ${num(r.peak_combo)}`;if(g.id==='pang')return `최고 콤보 ${num(r.peak_combo)}`;return `최고 Lv. ${num(r.max_level)}`;}
-function value(g:Game,r:Row){return g.kind==='moves'?`${num(r.moves)}회`:`${num(r.score)}점`;}
+function extra(g:Game,r:Row){if(g.id==='stairs')return names[r.character??'']??'—';if(g.kind==='moves')return `${duration(r.elapsed_ms)} · ${names[r.image??'']??'—'}`;if(g.id==='memory')return `클리어 ${num(r.cleared)}/10 · 콤보 ${num(r.peak_combo)}`;if(g.id==='pang')return `최고 콤보 ${num(r.peak_combo)}`;return `최고 Lv. ${num(r.max_level)}`;}
+function value(g:Game,r:Row){if(g.id==='stairs')return `${num(r.score)}계단`;return g.kind==='moves'?`${num(r.moves)}회`:`${num(r.score)}점`;}
 export default function Rankings(){
  const [active,setActive]=useState('all');const [results,setResults]=useState<Record<string,Result>>({});const [busy,setBusy]=useState(false);const [updated,setUpdated]=useState('');const generation=useRef(0);const controller=useRef<AbortController|null>(null);
  const refresh=useCallback(async()=>{controller.current?.abort();const c=new AbortController();controller.current=c;const run=++generation.current;setBusy(true);setResults(old=>Object.fromEntries(games.map(g=>[g.id,{rows:old[g.id]?.rows??[],error:false,loading:true}])));await Promise.all(games.map(async g=>{let result:Result;try{const res=await fetch(g.api,{cache:'no-store',signal:c.signal});const json=await res.json();if(!res.ok||!Array.isArray(json.scores))throw Error();result={rows:json.scores,error:false,loading:false};}catch{result={rows:[],error:true,loading:false};}if(!c.signal.aborted&&generation.current===run)setResults(old=>({...old,[g.id]:result}));}));if(!c.signal.aborted&&generation.current===run){setBusy(false);setUpdated(new Date().toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul'}));}},[]);

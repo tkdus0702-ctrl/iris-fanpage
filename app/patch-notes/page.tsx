@@ -4,6 +4,7 @@ import IrisNavbar from '../components/IrisNavbar';
 import styles from './patch-notes.module.css';
 export const metadata:Metadata={title:'패치노트',description:'이리스 팬페이지의 업데이트 및 새로운 콘텐츠 안내'};
 const releases=[
+ {version:'1.3.0',title:'IRIS 무한의 계단',date:'2026.12.05',groups:[{title:'신규 기능',items:['IRIS 무한의 계단 추가','멤버 5종 도트 캐릭터 및 선택 기능','키보드 사용자 지정 키와 마우스·모바일 터치 조작','개인 최고 기록, 게임별 랭킹 및 통합 리더보드']},{title:'개선 사항',items:['멤버별 일 평균 다시보기 길이 계산 개선']}]},
  {version:'1.2.0',title:'문의 시스템 업데이트',date:'2026.12.04',groups:[
   {title:'신규 기능',items:['문의하기 페이지 추가','데이터 오류 신고, 기능 제안, 게임 관련 문의, 기타 문의 지원','내 문의 내역 및 답변 확인 기능 추가','HOME 하단 문의하기 전용 섹션 추가','전체 페이지 하단 문의하기 바로가기 추가','패치노트 페이지 및 하단 바로가기 추가']},
   {title:'개선 사항',items:['사이트 이용 편의성 및 안정성 개선']}]},
