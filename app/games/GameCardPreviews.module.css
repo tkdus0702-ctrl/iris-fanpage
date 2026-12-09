@@ -1,0 +1,16 @@
+.cover{height:12rem;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#e9dce8;padding:12px;box-sizing:border-box}
+.stairs{position:relative;width:min(100%,350px);height:158px;margin:auto}
+.step{position:absolute;width:24%;height:98px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.step img{width:90%;height:78px;object-fit:contain;object-position:center bottom;image-rendering:pixelated;display:block;z-index:1;position:relative}
+.step span{width:100%;height:14px;border:2px solid #a68ba1;background:#f8eff6;border-radius:4px;box-shadow:0 4px 0 #b69eb1;box-sizing:border-box;flex:none}
+.mineBoard,.dokuBoard{display:grid;padding:5px;background:#b9a2b6;border-radius:11px;box-shadow:0 2px 4px #76516c24;box-sizing:border-box;max-width:100%}
+.mineBoard{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;width:180px}
+.mineCell{aspect-ratio:1;display:grid;place-items:center;background:#fffafd;border-radius:2px;font-size:12px;font-weight:800;min-width:0;line-height:1}
+.closed{background:#e7d6e5;box-shadow:inset 0 1px 0 #fff8,inset 0 -1px 0 #a68ba15c}
+.sleepIcon{width:91%;aspect-ratio:1;display:grid;place-items:center;border:1px solid;border-radius:50%;overflow:hidden;box-sizing:border-box}
+.sleepIcon img{width:100%;height:100%;object-fit:contain;display:block}
+.flag{font-size:10px;color:#76516c;font-weight:800}
+.dokuBoard{grid-template-columns:repeat(5,minmax(0,1fr));width:158px;gap:0}
+.dokuCell{aspect-ratio:1;display:grid;place-items:center;border:0 solid #685363;box-sizing:border-box;box-shadow:inset 0 0 0 .5px #a892a25c;min-width:0;line-height:1}
+.dokuCell img{width:86%;height:86%;object-fit:contain;display:block}
+.cross{font-size:19px;font-weight:600;color:#806e7d}
