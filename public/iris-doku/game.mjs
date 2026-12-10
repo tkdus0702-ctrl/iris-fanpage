@@ -22,7 +22,27 @@ $('board').addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId||d
 function release(e,cancel=false){if(!drag||drag.id!==e.pointerId)return;const d=drag;drag=null;clearTimeout(d.timer);suppressUntil=performance.now()+350;if(d.moved)changed();else if(!d.long&&!cancel)action(d.i);}
 $('board').addEventListener('pointerup',e=>release(e));$('board').addEventListener('pointercancel',e=>release(e,true));$('board').addEventListener('contextmenu',e=>{e.preventDefault();if(drag?.long||performance.now()<suppressUntil)return;const b=e.target.closest('.cell');if(b)action(Number(b.dataset.index),'star');});$('board').addEventListener('click',e=>{if(e.detail===0&&performance.now()>suppressUntil){const b=e.target.closest('.cell');if(b)action(Number(b.dataset.index));}});
 $('undo').onclick=()=>{if(history.length&&phase!=='won'){future.push(cells.slice());cells=history.pop();changed();}};$('redo').onclick=()=>{if(future.length&&phase!=='won'){history.push(cells.slice());cells=future.pop();changed();}};
-$('reset').onclick=()=>{if(!cells)return;if(!confirm('현재 퍼즐의 기록과 배치를 초기화할까요?'))return;submitRun++;cells=initialCells();submitted=false;history=[];future=[];elapsed=0;phase='ready';id=null;$('result').hidden=true;render();save();};$('new').onclick=$('again').onclick=()=>{if(!pool)return;if(phase==='playing'&&!confirm('새 퍼즐로 변경할까요?'))return;setup();};
+$('reset').onclick=()=>{
+  if(!cells)return;
+  if(!confirm('현재 퍼즐의 배치를 초기화할까요? 경과 시간은 유지됩니다.'))return;
+  const wasReady=phase==='ready';
+  elapsed=current();
+  started=performance.now();
+  phase=wasReady?'ready':'playing';
+  if(drag)clearTimeout(drag.timer);
+  drag=null;
+  submitRun++;
+  cells=initialCells();
+  submitted=false;
+  history=[];
+  future=[];
+  id=null;
+  $('result').hidden=true;
+  $('submit').hidden=true;
+  $('submit').querySelector('button').disabled=false;
+  render();
+  save();
+};$('new').onclick=$('again').onclick=()=>{if(!pool)return;if(phase==='playing'&&!confirm('새 퍼즐로 변경할까요?'))return;setup();};
 for(const s of ['auto','errors','letters'])$(s).onchange=()=>{put('iris-doku-settings',Object.fromEntries(['auto','errors','letters'].map(x=>[x,$(x).checked])));if(cells)render();};
 $('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('root').requestFullscreen();}catch{$('message').textContent='전체 화면을 사용할 수 없습니다.';}};
 setInterval(()=>{if(phase==='playing')$('time').textContent=fmt(current());},100);setInterval(()=>{if(phase==='playing')save();},2000);window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
